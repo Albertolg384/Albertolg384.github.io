@@ -1,0 +1,31 @@
+# build
+dist/
+.astro/
+
+# dependencias
+node_modules/
+
+# logs / entorno
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Bake local: caché del modelo de profundidad y previews
+scripts/.cache/
+scripts/.preview/
+
+# FOTOS ORIGINALES: NO se suben (sólo se publica public/portrait.bin con los puntos)
+scripts/source/
+/*.jpg
+/*.JPG
+/*.jpeg
+/*.JPEG
+/*.heic
+/*.HEIC
+/*.png
+/*.PNG
+
+# CV: foto del DNI, teléfono y documentos personales (NO se suben)
+CV/

@@ -1,0 +1,20 @@
+---
+/** Logo SVG en línea (catálogo en src/data/icons.ts). Toma el color del texto (currentColor). */
+import { icons, type IconName } from '../data/icons';
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+const icon = icons[name];
+---
+
+<svg
+  class={className}
+  viewBox={icon.viewBox}
+  fill="currentColor"
+  fill-rule={icon.evenOdd ? 'evenodd' : undefined}
+  aria-hidden="true"
+  focusable="false"><path d={icon.path}></path></svg
+>

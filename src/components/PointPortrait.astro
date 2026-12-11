@@ -1,0 +1,170 @@
+---
+/**
+ * Retrato de puntos WebGL a pantalla completa con loader de progreso real.
+ * Los datos salen de public/portrait.bin (genéralo con `pnpm bake`).
+ */
+import { statSync } from 'node:fs';
+import { getSite, langOf } from '../site';
+
+const site = getSite(langOf(Astro.url));
+
+// Tamaño del binario en build: así el % del loader es exacto aunque el servidor comprima.
+let bytes = 0;
+try {
+  bytes = statSync('public/portrait.bin').size;
+} catch {
+  bytes = 0;
+}
+const src = `${import.meta.env.BASE_URL}portrait.bin`;
+---
+
+<div class="portrait" data-src={src} data-bytes={bytes}>
+  <canvas aria-label={site.a11y.portrait} role="img"></canvas>
+
+  <!-- texto curvo alrededor del globo (lo coloca point-portrait.ts en cada frame) -->
+  <svg class="globe-text" data-globe-text viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <path id="globe-circle" d="M100,100 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"></path>
+    </defs>
+    <text>
+      <textPath href="#globe-circle" startOffset="25%" text-anchor="middle">{site.globeTop}</textPath>
+    </text>
+    <text>
+      <textPath href="#globe-circle" startOffset="75%" text-anchor="middle">{site.globeBottom}</textPath>
+    </text>
+  </svg>
+
+  <!-- etiqueta sobre el mapa (en Madrid) -->
+  <p class="spain-label" data-spain-label aria-hidden="true">{site.basedIn}</p>
+
+  <div class="loader" aria-live="polite">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="loader-track" cx="60" cy="60" r="54"></circle>
+      <circle class="loader-progress" cx="60" cy="60" r="54"></circle>
+    </svg>
+    <span class="loader-value">0</span>
+  </div>
+
+  <noscript>
+    <p class="fallback">{site.a11y.noScript}</p>
+  </noscript>
+</div>
+
+<script>
+  import { initPortrait } from '../scripts/point-portrait';
+  const el = document.querySelector<HTMLElement>('.portrait');
+  if (el) initPortrait(el);
+</script>
+
+<style>
+  /* Capa fija detrás de toda la página: los puntos se transforman al hacer scroll */
+  .portrait {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh; /* alto estable en móvil: no cambia cuando la barra del navegador se esconde/aparece */
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .portrait:global(.is-ready) canvas {
+    opacity: 1;
+  }
+
+  .loader {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 132px;
+    height: 132px;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .loader svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+  }
+
+  .loader circle {
+    fill: none;
+    stroke-width: 1.2;
+  }
+
+  .loader-track {
+    stroke: #ffffff14;
+  }
+
+  .loader-progress {
+    stroke: var(--fg);
+    stroke-linecap: round;
+  }
+
+  .loader-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loader:global(.is-done) {
+    opacity: 0;
+  }
+
+  .portrait:global(.no-webgl) .loader,
+  .portrait:global(.no-webgl) canvas {
+    display: none;
+  }
+
+  .globe-text,
+  .spain-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .globe-text {
+    overflow: visible;
+    transform-origin: 50% 50%;
+  }
+
+  .globe-text text {
+    fill: var(--fg);
+    font-size: var(--ring-font, 6.4px); /* en unidades del viewBox; lo calcula point-portrait.ts */
+    letter-spacing: 0.01em;
+  }
+
+  .spain-label {
+    font-size: clamp(14px, 1.2vw, 18px);
+    white-space: nowrap;
+    translate: 12px -50%;
+  }
+
+  .fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+</style>

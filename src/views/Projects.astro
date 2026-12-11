@@ -1,0 +1,93 @@
+---
+/** Página "Projects" (/proyectos/ y /en/projects/): archivo de proyectos. Textos en src/site.ts → projects y works. */
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { getSite, langOf } from '../site';
+
+const site = getSite(langOf(Astro.url));
+---
+
+<Base title={site.projects.title}>
+  <main class="page">
+    <h1 class="page-title t-85" data-reveal>{site.projects.title}</h1>
+    <p class="page-intro t-30" data-reveal>{site.projects.intro}</p>
+
+    <ol class="archive">
+      {
+        site.works.map((w, i) => (
+          <li class="archive-row t-20" data-cursor>
+            <span class="archive-index">{String(i + 1).padStart(2, '0')}</span>
+            <span class="archive-swatch" style={`--accent:${w.accent}`} aria-hidden="true" />
+            <span class="archive-title">{w.title}</span>
+            <span class="archive-year">{w.year}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { initReveal } from '../scripts/reveal';
+  initReveal();
+</script>
+
+<style>
+  .page {
+    min-height: calc(100svh - 12vh);
+    padding: 24vh var(--pad) 12vh;
+  }
+
+  .page-title {
+    margin: 0 0 6vh;
+    font-weight: 400;
+  }
+
+  .page-intro {
+    max-width: 34ch;
+    margin: 0 0 10vh;
+    color: var(--muted);
+  }
+
+  .archive {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid #ffffff1f;
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 4em 1.2em 1fr auto;
+    align-items: center;
+    gap: 1.5vw;
+    padding: 3vh 0;
+    border-bottom: 1px solid #ffffff1f;
+    transition: padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .archive-row:hover {
+    padding-left: 1.5vw;
+  }
+
+  .archive-index,
+  .archive-year {
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .archive-swatch {
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .archive-row {
+      grid-template-columns: 2.5em 1em 1fr auto;
+      gap: 3vw;
+    }
+  }
+</style>

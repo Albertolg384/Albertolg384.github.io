@@ -1,0 +1,12 @@
+# --- Ajustes de seguridad de pnpm ---
+
+# No instalar versiones publicadas hace menos de 3 días (4320 min).
+# Frena la mayoría de ataques de "paquete comprometido recién publicado".
+minimumReleaseAge: 4320
+
+# pnpm bloquea los scripts de instalación por defecto. Aquí se deciden uno a uno:
+# - onnxruntime-node: ya trae el binario de CPU para Windows/Linux/macOS; su script sólo baja extras (CUDA).
+# - protobufjs: su script sólo comprueba la versión.
+allowBuilds:
+  onnxruntime-node: false
+  protobufjs: false

@@ -1,0 +1,230 @@
+---
+/**
+ * Menú principal, fijo arriba en todas las páginas: favicon (vuelve a la portada) a la izquierda;
+ * a la derecha los enlaces de `site.nav` y el selector de idioma (ES / EN), que lleva a la misma
+ * página en el otro idioma. Se esconde al bajar y reaparece al subir.
+ */
+import { getSite, langOf, languages, pageOf, pathTo, translatePath, type Lang, type NavItem } from '../site';
+
+const lang = langOf(Astro.url);
+const site = getSite(lang);
+const path = Astro.url.pathname;
+const href = (item: NavItem) => pathTo(lang, item.page) + (item.hash ? `#${item.hash}` : '');
+const isCurrent = (item: NavItem) => !item.hash && pageOf(path) === item.page;
+const langs = Object.keys(languages) as Lang[];
+---
+
+<header class="nav" data-nav>
+  <a class="nav-home" href={pathTo(lang)} aria-label={`${site.name} - ${site.a11y.home}`}>
+    <img src="/favicon-32.png" alt="" width="32" height="32" />
+  </a>
+  <nav aria-label={site.a11y.menu}>
+    <ul class="nav-links t-16">
+      {
+        site.nav.map((item) => (
+          <li>
+            <a
+              href={href(item)}
+              aria-current={isCurrent(item) ? 'page' : undefined}
+              data-nav-anchor={item.hash}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="nav-lang" aria-label={site.a11y.language} role="group">
+        {
+          langs.map((l, i) => (
+            <>
+              {i > 0 && <span class="nav-lang-sep" aria-hidden="true">/</span>}
+              {l === lang ? (
+                <span class="is-current" aria-current="true" title={languages[l]}>
+                  {l}
+                </span>
+              ) : (
+                <a href={translatePath(path, l)} hreflang={l} lang={l} title={languages[l]}>
+                  {l}
+                </a>
+              )}
+            </>
+          ))
+        }
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import { scrollToElement } from '../scripts/smooth-scroll';
+
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  // enlaces a una sección de la portada (Contact → #contact)
+  const goTo = (id: string, immediate: boolean) => {
+    const el = document.getElementById(id);
+    if (el) scrollToElement(el, immediate);
+    return !!el;
+  };
+  document.querySelectorAll<HTMLAnchorElement>('[data-nav-anchor]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      // ya en la portada: desplazamiento suave recorriendo todas las animaciones hasta la sección
+      if (goTo(a.dataset.navAnchor!, false)) {
+        e.preventDefault();
+        history.replaceState(null, '', `#${a.dataset.navAnchor}`);
+      }
+    });
+  });
+
+  // llegando desde otra página (/#contact): esperar al retrato (la altura de las secciones
+  // se ajusta por JS) y colocarse directamente en la sección
+  if (location.hash.length > 1 && document.querySelector('.portrait')) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const jump = () => requestAnimationFrame(() => goTo(id, true));
+    addEventListener('portrait:ready', jump, { once: true });
+  }
+
+  // esconder al bajar, mostrar al subir (siempre visible cerca del principio)
+  if (nav) {
+    let lastY = scrollY;
+    addEventListener(
+      'scroll',
+      () => {
+        const y = scrollY;
+        if (Math.abs(y - lastY) < 4) return;
+        nav.dataset.hidden = y > lastY && y > 80 ? 'true' : 'false';
+        lastY = y;
+      },
+      { passive: true },
+    );
+    nav.addEventListener('focusin', () => (nav.dataset.hidden = 'false'));
+  }
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(16px, 1.6vw) var(--pad);
+    pointer-events: none;
+    transition:
+      transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.5s;
+  }
+
+  .nav[data-hidden='true'] {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+
+  .nav-home,
+  .nav-links {
+    pointer-events: auto;
+  }
+
+  .nav-home {
+    display: block;
+    line-height: 0;
+  }
+
+  .nav-home img {
+    width: max(28px, 1.8vw);
+    height: auto;
+    border-radius: 50%;
+    opacity: 0.85;
+    transition: opacity 0.3s;
+  }
+
+  .nav-home:hover img {
+    opacity: 1;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: max(20px, 2.4vw);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-links a {
+    position: relative;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  /* subrayado que crece de izquierda a derecha */
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .nav-links a:hover,
+  .nav-links a:focus-visible,
+  .nav-links a[aria-current='page'] {
+    color: var(--fg);
+  }
+
+  .nav-links a:hover::after,
+  .nav-links a:focus-visible::after,
+  .nav-links a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  /* selector de idioma: separado de los enlaces por una línea fina */
+  .nav-lang {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding-left: max(20px, 2.4vw);
+    border-left: 1px solid #ffffff2e;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-lang .is-current {
+    color: var(--fg);
+  }
+
+  .nav-lang-sep {
+    color: #ffffff40;
+  }
+
+  /* en móvil sólo cabe el idioma al que cambiar */
+  @media (max-width: 700px) {
+    .nav-links {
+      gap: 14px;
+    }
+
+    .nav-links a,
+    .nav-lang {
+      letter-spacing: 0.04em;
+    }
+
+    .nav-lang {
+      padding-left: 14px;
+    }
+
+    .nav-lang .is-current,
+    .nav-lang-sep {
+      display: none;
+    }
+  }
+</style>

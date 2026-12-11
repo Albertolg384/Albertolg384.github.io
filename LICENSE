@@ -1,0 +1,68 @@
+This repository is licensed in two parts:
+
+  1. The source code is open source under the MIT License.
+  2. The author's personal content (his image, likeness and personal data) is NOT
+     covered by the MIT License: all rights reserved.
+
+================================================================================
+1. SOURCE CODE — MIT License
+================================================================================
+
+Applies to everything in this repository EXCEPT the personal content listed in
+section 2 (code in src/ and scripts/, configuration files, src/data/spain.json).
+
+MIT License
+
+Copyright (c) 2026 Alberto Lillo García
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+2. PERSONAL CONTENT — All rights reserved
+================================================================================
+
+Copyright (c) 2026 Alberto Lillo García. All rights reserved.
+
+The following files and content depict or identify the author and are excluded
+from the MIT License:
+
+  - public/portrait.bin — 3D point cloud derived from a photograph of the author
+  - public/favicon.ico, public/favicon-*.png, public/apple-touch-icon.png and
+    "Novela Gráfica - Cómic Americano.png" — illustrated portrait of the author
+  - the author's name, contact details and personal texts in src/site.ts
+  - any other photograph, image or depiction of the author
+
+No permission is granted to copy, modify, redistribute or otherwise use this
+content, in whole or in part, without the author's prior written consent.
+The author's image and likeness may not be used in any form, including in
+derivative works, other websites, datasets or the training of AI models.
+
+If you fork or reuse the code, replace this content with your own: put your
+photo in scripts/source/portrait.png and run `pnpm bake`, replace the favicon
+source image and run `pnpm favicon`, and edit src/site.ts.
+
+================================================================================
+3. THIRD-PARTY SOFTWARE, FONTS AND DATA
+================================================================================
+
+Third-party software, fonts and data used by the website remain under their
+own licenses (SIL Open Font License 1.1, MIT, ISC and public domain). Their
+notices are in public/licenses.txt, published with the site at /licenses.txt.
+
+Design inspired by https://www.ingrassiadaniel.it

@@ -1,0 +1,390 @@
+---
+/** Portada (en los dos idiomas: src/pages/index.astro y src/pages/en/index.astro). */
+import Base from '../layouts/Base.astro';
+import PointPortrait from '../components/PointPortrait.astro';
+import Footer from '../components/Footer.astro';
+import { getSite, langOf } from '../site';
+
+const site = getSite(langOf(Astro.url));
+---
+
+<Base>
+  <PointPortrait />
+
+  <main class="story">
+    <!-- 1 · Hero: el retrato llega hasta el borde inferior -->
+    <section id="hero" class="hero">
+      <div class="hero-copy">
+        <h1 class="hero-label t-30">{site.name}</h1>
+        <p class="hero-label t-30">{site.role}</p>
+      </div>
+    </section>
+
+    <!-- 2 · Presentación (el retrato se aparta a la derecha y se convierte en globo) -->
+    <section id="statement" class="screen statement">
+      <p class="statement-text t-30" data-reveal>{site.statement}</p>
+    </section>
+
+    <!-- 3 · Globo -->
+    <section id="world" class="screen">
+      <p class="sr-only">{site.globeBottom}. {site.globeTop}.</p>
+    </section>
+
+    <!-- 4 · Mapa de España -->
+    <section id="spain" class="screen">
+      <p class="sr-only">{site.basedIn}</p>
+    </section>
+
+    <!-- 5 · Cómo trabajo (cinta doble) -->
+    <section id="how" class="how">
+      <div class="sticky">
+        <p class="how-text t-30" data-reveal>{site.howIWork}</p>
+      </div>
+    </section>
+
+    <!-- 6 · Trabajos: carrusel horizontal mientras se hace scroll vertical -->
+    <section id="works" class="works" data-works>
+      <div class="sticky works-pin">
+        <h2 class="works-label t-16">{site.worksLabel}</h2>
+        <div class="works-track" data-works-track>
+          {
+            site.works.map((w) => (
+              <div class="work" data-cursor>
+                <div class="work-frame" style={`--accent:${w.accent}`}>
+                  <div class="work-placeholder" aria-hidden="true">
+                    <span>{w.title}</span>
+                  </div>
+                </div>
+                <div class="work-meta t-20">
+                  <span>{w.title}</span>
+                  <span class="work-year">{w.year}</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 6b · Cierre (vórtice) -->
+    <section id="closing" class="closing">
+      <div class="sticky">
+        <p class="closing-text t-30" data-reveal>{site.closing}</p>
+      </div>
+    </section>
+
+    <!-- 7 · Contacto (marco de puntos alrededor) -->
+    <section id="contact" class="screen contact">
+      <div class="contact-box" data-contact-box>
+        <p class="contact-label t-16">{site.contactLabel}</p>
+        <!-- al pasar el ratón el email se desintegra en partículas (scripts/disintegrate.ts) -->
+        <a class="contact-main dis" href={`mailto:${site.email}`} data-disintegrate data-duration="800" data-amount="20">
+          <span class="dis-wrap"><span class="dis-el t-85">{site.email}</span></span>
+          <canvas class="dis-canvas" aria-hidden="true"></canvas>
+        </a>
+      </div>
+
+      <!-- pie: dentro del contacto, pegado abajo, para que la caja quede centrada al final -->
+      <Footer class="contact-footer" />
+    </section>
+  </main>
+
+</Base>
+
+<script>
+  import { initReveal } from '../scripts/reveal';
+  import { initWorksSlider } from '../scripts/works-slider';
+  import { initDisintegrate } from '../scripts/disintegrate';
+  initReveal();
+  initWorksSlider();
+  initDisintegrate();
+</script>
+
+<style>
+  .story {
+    position: relative;
+    z-index: 1;
+  }
+
+  .screen {
+    position: relative;
+    height: 100svh;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  /* 1 · Hero */
+  /* como en la referencia: caja de 90vw, nombre a la izquierda y rol a la derecha, centrados en vertical */
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 90vw;
+    height: 100svh;
+    margin: 0 auto;
+  }
+
+  .hero-copy {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25vw;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .hero-label {
+    margin: 0;
+    font-weight: 400;
+  }
+
+  .hero-copy > :last-child {
+    text-align: right;
+  }
+
+  /* 2 · Presentación */
+  .statement {
+    display: flex;
+    align-items: center;
+    padding: 0 var(--pad);
+  }
+
+  .statement-text {
+    max-width: 30ch;
+    margin: 0;
+  }
+
+  /* 5 · Cómo trabajo */
+  .how {
+    height: 210svh;
+  }
+
+  .how .sticky {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 var(--pad);
+  }
+
+  .how-text {
+    max-width: 34ch;
+    margin: 0;
+    text-align: right;
+  }
+
+  /* 6 · Trabajos */
+  .works {
+    height: 350svh; /* se ajusta por JS al ancho del carrusel */
+  }
+
+  .works-pin {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .works-label {
+    position: absolute;
+    top: clamp(24px, 6vh, 56px);
+    left: var(--pad);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .works-track {
+    display: flex;
+    gap: clamp(32px, 6vw, 96px);
+    padding: 0 var(--pad) 0 100vw;
+    will-change: transform;
+  }
+
+  .work {
+    flex: none;
+    width: min(50vw, 640px);
+  }
+
+  .work-frame {
+    aspect-ratio: 16 / 9;
+    padding: 3.5%;
+    background: var(--accent);
+  }
+
+  .work-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 1px 1px, #ffffff1f 1px, transparent 1.5px) 0 0 / 14px 14px,
+      #121214;
+    font-size: clamp(18px, 2.4vw, 34px);
+    letter-spacing: -0.02em;
+    color: #f0f2f0cc;
+  }
+
+  .work-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2.77778vh;
+  }
+
+  .work-year {
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* 6b · Cierre */
+  .closing {
+    height: 160svh;
+  }
+
+  .closing .sticky {
+    display: flex;
+    align-items: center;
+    padding: 0 var(--pad);
+  }
+
+  .closing-text {
+    margin: 0;
+  }
+
+  /* 7 · Contacto */
+  .contact {
+    display: grid;
+    place-items: center;
+    padding: 0 var(--pad);
+  }
+
+  .contact-box {
+    padding: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 56px);
+    text-align: center;
+  }
+
+  /* en táctil, mantener el dedo sobre la tarjeta no selecciona el texto (bloque blanco);
+     el menú nativo del enlace sigue disponible para copiar el email */
+  @media (hover: none) {
+    .contact-box {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+
+  .contact-label {
+    margin: 0 0 1.38889vh;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .contact-main {
+    display: inline-block;
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* efecto desintegrar */
+  .dis {
+    position: relative;
+  }
+
+  .dis-wrap {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    will-change: transform;
+    transition:
+      opacity 0.4s,
+      filter 0.4s;
+  }
+
+  .dis-el {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .dis-canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  /* Pie: dentro del contacto, pegado abajo */
+  .contact :global(.contact-footer) {
+    position: absolute;
+    left: 5vw;
+    right: 5vw;
+    bottom: 0;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Móvil */
+  /* en vertical (móvil), como la referencia: nombre arriba a la izquierda, rol abajo a la derecha */
+  @media (orientation: portrait) {
+    .hero {
+      align-items: stretch;
+      padding-block: 5vw;
+    }
+
+    .hero-copy {
+      flex-direction: column;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .hero-copy > :first-child {
+      text-align: left;
+    }
+
+    /* el nombre va justo debajo del menú */
+    .hero {
+      padding-top: calc(max(16px, 1.6vw) * 2 + max(28px, 1.8vw) + 2vw);
+    }
+  }
+
+  @media (max-width: 700px) {
+    /* en vertical el retrato ocupa la mitad de abajo: el texto va arriba, sin taparte la cara */
+    .statement {
+      align-items: flex-start;
+      padding-top: 10svh;
+    }
+
+    .closing .sticky {
+      align-items: flex-start;
+      padding-top: 10svh;
+    }
+
+    .how .sticky {
+      align-items: flex-end;
+      padding-bottom: 14vh;
+    }
+
+    .work {
+      width: 78vw;
+    }
+
+    /* el email entero en una línea */
+    .contact-main .dis-el {
+      font-size: 4.9vw;
+      line-height: 1.5;
+    }
+  }
+</style>

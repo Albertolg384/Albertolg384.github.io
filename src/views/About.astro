@@ -1,0 +1,442 @@
+---
+/**
+ * Página "Sobre mí" (/sobre-mi/ y /en/about/). Textos en src/site.ts → about, facts, tech y stack.
+ *  1. Storytelling: párrafos justificados en dos columnas, como en una revista.
+ *  2. Botones GitHub, LinkedIn y Descargar CV.
+ *  3. En pocas palabras: logros, cómo soy y disponibilidad.
+ *  4. Tecnologías y herramientas: grupos de tarjetas con logo y nombre.
+ * Las secciones 3 y 4 usan la misma fila: título grande a la izquierda, contenido a la derecha.
+ */
+import { existsSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { icons, type IconName } from '../data/icons';
+import { getSite, langOf } from '../site';
+
+const site = getSite(langOf(Astro.url));
+const cvPath = site.links.cv[site.lang];
+
+// un botón sin destino (LinkedIn sin URL, o el PDF del CV aún no subido) sale desactivado
+const buttons: { icon: IconName; label: string; href: string; external?: boolean; download?: boolean }[] = [
+  { icon: 'github', label: site.about.github, href: site.links.github, external: true },
+  { icon: 'linkedin', label: site.about.linkedin, href: site.links.linkedin, external: true },
+  { icon: 'download', label: site.about.cv, href: existsSync(`public${cvPath}`) ? cvPath : '', download: true },
+];
+---
+
+<Base title={site.about.title}>
+  <main class="page">
+    <!-- 1 · Storytelling + 2 · botones (el título sólo para buscadores y lectores de pantalla) -->
+    <section class="intro">
+      <h1 class="sr-only">{site.about.title}</h1>
+
+      <div class="story">
+        {site.about.story.map((text) => <p class="story-text" data-fade>{text}</p>)}
+      </div>
+
+      <ul class="buttons t-16" data-appear>
+        {
+          buttons.map((b, i) => (
+            <li style={`--i:${i}`}>
+              {b.href ? (
+                <a
+                  class="button"
+                  href={b.href}
+                  target={b.external ? '_blank' : undefined}
+                  rel={b.external ? 'noopener noreferrer' : undefined}
+                  download={b.download ? 'Alberto Lillo García CV.pdf' : undefined}
+                >
+                  <Icon name={b.icon} class="button-icon" />
+                  {b.label}
+                </a>
+              ) : (
+                <span class="button is-disabled" aria-disabled="true" title={site.about.soon}>
+                  <Icon name={b.icon} class="button-icon" />
+                  {b.label}
+                  <span class="sr-only">({site.about.soon})</span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- 3 · En pocas palabras -->
+    <section class="section" aria-labelledby="facts-title">
+      <h2 id="facts-title" class="section-title t-16">{site.facts.title}</h2>
+
+      <div class="row">
+        <h3 class="row-label t-30">{site.facts.achievements.label}</h3>
+        <ul class="achievements" data-appear>
+          {
+            site.facts.achievements.items.map((a, i) => (
+              <li class="achievement" style={`--i:${i}`}>
+                <div>
+                  <p class="achievement-title t-30">{a.title}</p>
+                  <p class="achievement-detail t-20">{a.detail}</p>
+                </div>
+                <a class="achievement-link t-16" href={a.link} target="_blank" rel="noopener noreferrer">
+                  {a.linkLabel} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      {
+        [site.facts.strengths, site.facts.availability].map((group) => (
+          <div class="row">
+            <h3 class="row-label t-30">{group.label}</h3>
+            <ul class="chips" data-appear>
+              {group.items.map((item, i) => (
+                <li class="chip t-20" style={`--i:${i}`}>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- 4 · Tecnologías y herramientas -->
+    <section class="section" aria-labelledby="stack-title">
+      <h2 id="stack-title" class="section-title t-16">{site.tech.title}</h2>
+      {
+        site.stack.map((group) => (
+          <div class="row">
+            <h3 class="row-label t-30">{site.tech.groups[group.id]}</h3>
+            <ul class="stack-grid" data-appear>
+              {group.items.map((name, i) => (
+                <li class="tech" style={`--i:${i}; --brand:${icons[name].color}`}>
+                  <Icon name={name} class="tech-logo" />
+                  <span class="tech-name t-20">{icons[name].title}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { initReveal } from '../scripts/reveal';
+  initReveal();
+
+  // tarjetas, etiquetas y botones aparecen escalonados al entrar en pantalla ([data-appear] → sus hijos);
+  // los párrafos de la historia, uno a uno ([data-fade])
+  const groups = document.querySelectorAll<HTMLElement>('[data-appear], [data-fade]');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    groups.forEach((g) => g.classList.add('is-in'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    groups.forEach((g) => io.observe(g));
+  }
+</script>
+
+<style>
+  .page {
+    padding: 20vh var(--pad) 14vh;
+  }
+
+
+  /* --- storytelling: dos columnas de texto justificado (como en una revista); guiones automáticos
+     según el idioma de la página para que la justificación no deje huecos grandes entre palabras */
+  .page {
+    --label-col: max(180px, 22vw);
+    --col-gap: 2vw;
+  }
+
+  .story {
+    columns: 2;
+    column-gap: 5vw;
+  }
+
+  .story-text {
+    margin: 0 0 1.4em;
+    break-inside: avoid;
+    font-size: clamp(16px, 1.25vw, 22px);
+    line-height: 1.65;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  }
+
+  /* --- botones */
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 5vh 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.95em 1.5em;
+    border: 1px solid #ffffff33;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--fg);
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.35s;
+  }
+
+  .button :global(.button-icon) {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+  }
+
+  a.button:hover,
+  a.button:focus-visible {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+
+  .button.is-disabled {
+    border-style: dashed;
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  /* --- secciones en filas: "En pocas palabras" y "Tecnologías y herramientas" */
+  .section {
+    margin-top: 20vh;
+  }
+
+  .section-title {
+    margin: 0 0 5vh;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: var(--label-col) 1fr;
+    gap: var(--col-gap);
+    padding: 4.5vh 0;
+    border-top: 1px solid #ffffff1f;
+  }
+
+  .row:last-child {
+    border-bottom: 1px solid #ffffff1f;
+  }
+
+  /* título de la fila, grande (misma escala que los textos de la portada) y centrado en su columna,
+     a la altura de su contenido */
+  .row-label {
+    align-self: center;
+    margin: 0;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  /* logros: título, detalle y enlace a la noticia o al certificado */
+  .achievements {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .achievement {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2vw;
+    padding: 22px 24px;
+    border: 1px solid #ffffff14;
+    border-radius: 6px;
+    background: #ffffff05;
+  }
+
+  .achievement p {
+    margin: 0;
+  }
+
+  .achievement-detail {
+    margin-top: 0.5em !important;
+    color: var(--muted);
+  }
+
+  .achievement-link {
+    flex: none;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+
+  .achievement-link:hover,
+  .achievement-link:focus-visible {
+    color: var(--fg);
+  }
+
+  /* cualidades y disponibilidad: etiquetas */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    padding: 0.7em 1.2em;
+    border: 1px solid #ffffff24;
+    border-radius: 999px;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr); /* 6 = el grupo más grande, en una sola fila */
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* tarjeta: logo en blanco; al pasar el ratón toma el color de su marca */
+  .tech {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1em;
+    text-align: center;
+    min-height: clamp(118px, 8.5vw, 150px);
+    padding: 18px;
+    border: 1px solid #ffffff14;
+    border-radius: 6px;
+    background: #ffffff05;
+    transition:
+      border-color 0.35s,
+      background-color 0.35s;
+  }
+
+  .tech :global(.tech-logo) {
+    width: clamp(28px, 2.1vw, 38px);
+    height: clamp(28px, 2.1vw, 38px);
+    color: var(--fg);
+    transition: color 0.35s;
+  }
+
+  .tech:hover {
+    border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+    background: color-mix(in srgb, var(--brand) 8%, transparent);
+  }
+
+  .tech:hover :global(.tech-logo) {
+    color: var(--brand);
+  }
+
+  .tech-name {
+    color: var(--fg);
+  }
+
+  /* --- aparición escalonada (sólo con JS; sin JS todo se ve desde el principio) */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-appear] > li {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+        border-color 0.35s,
+        background-color 0.35s;
+      transition-delay: calc(var(--i, 0) * 60ms), calc(var(--i, 0) * 60ms), 0s, 0s;
+    }
+
+    [data-fade] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    [data-appear].is-in > li,
+    [data-fade].is-in {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .stack-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .story {
+      columns: 1;
+    }
+
+    .row {
+      grid-template-columns: 1fr;
+      gap: 2.5vh;
+    }
+
+    .chips {
+      justify-content: center;
+    }
+
+    .achievement {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .stack-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tech {
+      min-height: 104px;
+      padding: 16px;
+    }
+  }
+</style>
