@@ -1,0 +1,64 @@
+---
+/**
+ * Captura o vídeo de un proyecto, a 16:9 dentro de su marco.
+ * Los vídeos van sin sonido y en bucle, como en ingrassiadaniel.it: no se descargan hasta que la
+ * tarjeta se acerca a la pantalla y se pausan al salir de ella (scripts/work-videos.ts).
+ */
+import type { Work } from '../site';
+
+interface Props {
+  work: Pick<Work, 'image' | 'video' | 'zoom' | 'title'>;
+  alt: string;
+  eager?: boolean;
+}
+const { work, alt, eager = false } = Astro.props;
+---
+
+<div class="media" style={work.zoom ? `--zoom:${work.zoom}` : undefined}>
+  {
+    work.video ? (
+      <video
+        class="media-el"
+        src={work.video}
+        poster={work.image}
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label={alt}
+        data-work-video
+      />
+    ) : (
+      <img
+        class="media-el"
+        src={work.image}
+        alt={alt}
+        width="1600"
+        height="900"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )
+  }
+</div>
+
+<style>
+  /* la captura mide 16:9 exactos (las capturas están recortadas a 16:9: no se pierde nada);
+     el marco de color la rodea con su relleno */
+  .media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #121214;
+  }
+
+  .media-el {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(var(--zoom, 1));
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+</style>

@@ -45,7 +45,11 @@ from the MIT License:
   - public/portrait.bin — 3D point cloud derived from a photograph of the author
   - public/favicon.ico, public/favicon-*.png, public/apple-touch-icon.png and
     "Novela Gráfica - Cómic Americano.png" — illustrated portrait of the author
-  - the author's name, contact details and personal texts in src/site.ts
+  - public/cv/ — the author's CV (photograph and personal data)
+  - public/works/ — screenshots and video of the author's projects (some of them
+    made in teams, whose members keep their rights)
+  - the author's name, contact details, project descriptions and personal texts
+    in src/site.ts
   - any other photograph, image or depiction of the author
 
 No permission is granted to copy, modify, redistribute or otherwise use this

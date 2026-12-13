@@ -28,4 +28,8 @@ scripts/source/
 /*.PNG
 
 # CV: foto del DNI, teléfono y documentos personales (NO se suben)
-CV/
+/CV/
+
+# Proyectos: capturas y vídeo ORIGINALES (la de BM Pozuelo lleva marcadores y barra de tareas).
+# Sólo se publican las versiones recortadas de public/works/
+/proyectos/

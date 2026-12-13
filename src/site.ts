@@ -9,10 +9,20 @@ import type { IconName } from './data/icons';
 
 export type StackGroup = 'frontend' | 'backend' | 'data' | 'lowlevel' | 'tools';
 
+type Localized = Record<'es' | 'en', string>;
+
 export interface Work {
+  slug: string; // ancla en la página de proyectos (/proyectos/#slug)
   title: string;
   year: string;
   accent: string; // color del marco de la tarjeta
+  image: string; // captura 16:9 en public/works (si hay vídeo, es su portada)
+  video?: string; // vídeo MP4 sin sonido, en bucle, que se reproduce al estar en pantalla
+  zoom?: number; // ampliación de la captura o el vídeo para ocultar bordes (barras del sistema)
+  description: Localized;
+  stack: (string | Localized)[];
+  code: string; // repositorio
+  private?: boolean; // repositorio privado: no se enlaza
 }
 
 export const languages = { es: 'Español', en: 'English' } as const;
@@ -57,14 +67,88 @@ const common = {
     { id: 'tools', items: ['git', 'github', 'docker', 'figma', 'postman'] },
   ] as { id: StackGroup; items: IconName[] }[],
 
-  // TODO: sustituye estos marcadores por tus proyectos reales
+  // Proyectos: carrusel de la portada y página de proyectos (capturas y vídeo en public/works)
   works: [
-    { title: 'Project One', year: '2026', accent: '#7d2433' },
-    { title: 'Project Two', year: '2026', accent: '#4a3426' },
-    { title: 'Project Three', year: '2025', accent: '#25433a' },
-    { title: 'Project Four', year: '2025', accent: '#30344d' },
-    { title: 'Project Five', year: '2024', accent: '#5b4a2a' },
-    { title: 'Project Six', year: '2024', accent: '#3d2a4a' },
+    {
+      slug: '2isi',
+      title: '2ISI',
+      year: '2025',
+      accent: '#1e3a5f',
+      image: '/works/2isi.webp',
+      description: {
+        es: 'Dashboard para Discord que recopila datos de tus servidores mediante un bot y los procesa con el servicio de NLP de Azure. Fue un proyecto con bastante libertad a la hora de elegir tecnologías y temática.',
+        en: 'A Discord dashboard that gathers data from your servers through a bot and processes it with Azure’s NLP service. We had plenty of freedom to pick both the technologies and the topic.',
+      },
+      stack: ['Flask', 'Angular', 'Azure', 'Docker', 'gRPC', { es: 'Microservicios', en: 'Microservices' }, 'OAuth', 'JWT'],
+      code: 'https://github.com/Javit-Dev/isi-2isi',
+    },
+    {
+      slug: 'ipokemon',
+      title: 'IPOkemon',
+      year: '2025',
+      accent: '#7a2020',
+      image: '/works/ipokemon.webp',
+      video: '/works/ipokemon.mp4',
+      description: {
+        es: 'Aplicación UWP con temática Pokémon. Permite navegar por un catálogo de Pokémon como si fuera la propia Pokédex y cuenta con un sistema de combate en tiempo real al estilo de Super Smash Bros.',
+        en: 'A Pokémon-themed UWP app. It lets you browse a Pokémon catalogue just like the Pokédex itself and features a real-time combat system in the style of Super Smash Bros.',
+      },
+      stack: ['.NET', 'C#', 'UWP', 'WPF'],
+      code: 'https://github.com/9Fernando/IPOkemonAPP',
+    },
+    {
+      slug: 'spotifice',
+      title: 'Spotifice',
+      year: '2026',
+      accent: '#1f4448',
+      image: '/works/spotifice.webp',
+      description: {
+        es: 'Sistema distribuido de transmisión multimedia inspirado en Spotify, desarrollado con ZeroC Ice y Python.',
+        en: 'A distributed media streaming system inspired by Spotify, built with ZeroC Ice and Python.',
+      },
+      stack: ['Python', 'ZeroC Ice'],
+      code: 'https://github.com/Albertolg384/LaboratorioDistribuidos',
+    },
+    {
+      slug: 'bm-pozuelo',
+      title: 'BM Pozuelo',
+      year: '2026',
+      accent: '#5c1f3d',
+      image: '/works/bm-pozuelo.webp',
+      description: {
+        es: 'Propuesta de solución e-commerce para el Club de Balonmano Pozuelo. El código es privado, ya que podría salir a producción en febrero de 2027.',
+        en: 'An e-commerce solution proposal for the Pozuelo Handball Club. The code is private, as it may go into production in February 2027.',
+      },
+      stack: ['PrestaShop', 'PHP', 'MariaDB', 'Symfony', 'SEO', 'XAMPP'],
+      code: 'https://github.com/Albertolg384/BackUpBPozuelo',
+      private: true,
+    },
+    {
+      slug: 'ema',
+      title: 'EMA',
+      year: '2024',
+      accent: '#4a3557',
+      image: '/works/ema.webp',
+      description: {
+        es: 'Gestor de festivales de música. Aplicación de escritorio en C# y WPF para planificar festivales: ediciones, cartel de artistas, escenarios, entradas y un plano interactivo del recinto con drag & drop.',
+        en: 'A music festival manager. A C# and WPF desktop app for planning festivals: editions, artist line-ups, stages, tickets and an interactive drag-and-drop map of the venue.',
+      },
+      stack: ['C#', '.NET Framework 4.7.2', 'WPF (Windows Presentation Foundation)', 'XAML', 'XML'],
+      code: 'https://github.com/MonikGH/EMA',
+    },
+    {
+      slug: 'dw-transfermarkt',
+      title: 'Data Warehouse Transfermarkt',
+      year: '2026',
+      accent: '#6b3d1c',
+      image: '/works/dw-transfermarkt.webp',
+      description: {
+        es: 'Data Warehouse con ETL completo sobre el dataset de Transfermarkt, cargado en PostgreSQL con un esquema en estrella (constelación) siguiendo la metodología Kimball.',
+        en: 'A Data Warehouse with a full ETL pipeline over the Transfermarkt dataset, loaded into PostgreSQL with a star (constellation) schema following the Kimball methodology.',
+      },
+      stack: ['Python', 'SQL', 'PostgreSQL', 'Pandas', 'NumPy', 'Seaborn'],
+      code: 'https://github.com/Albertolg384/DW-Transfermarkt',
+    },
   ] as Work[],
 };
 
@@ -176,8 +260,11 @@ const texts = {
     // Página "Projects": archivo con todos los proyectos
     // TODO: contenido pendiente (por ahora lista los mismos proyectos que el carrusel)
     projects: {
-      title: 'Projects archive',
-      intro: 'A complete archive of my projects is coming soon.',
+      title: 'Projects',
+      intro: 'A selection of academic and personal projects, from desktop apps and distributed systems to e-commerce and data analysis.',
+      code: 'View code',
+      private: 'Private code',
+      shot: 'Screenshot of', // texto alternativo: "Screenshot of 2ISI"
     },
   },
 
@@ -273,13 +360,26 @@ const texts = {
     },
 
     projects: {
-      title: 'Archivo de proyectos',
-      intro: 'Muy pronto, un archivo completo de mis proyectos.',
+      title: 'Proyectos',
+      intro: 'Una selección de proyectos académicos y personales, desde aplicaciones de escritorio y sistemas distribuidos hasta e-commerce y análisis de datos.',
+      code: 'Ver código',
+      private: 'Código privado',
+      shot: 'Captura de', // texto alternativo: "Captura de 2ISI"
     },
   },
 };
 
-export const getSite = (lang: Lang) => ({ ...common, ...texts[lang], lang });
+export const getSite = (lang: Lang) => ({
+  ...common,
+  ...texts[lang],
+  // proyectos con los textos ya en el idioma de la página
+  works: common.works.map((w) => ({
+    ...w,
+    description: w.description[lang],
+    stack: w.stack.map((s) => (typeof s === 'string' ? s : s[lang])),
+  })),
+  lang,
+});
 export type Site = ReturnType<typeof getSite>;
 
 /** Idioma de una página según su URL (/en/… → inglés; el resto, español). */

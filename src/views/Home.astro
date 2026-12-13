@@ -3,7 +3,8 @@
 import Base from '../layouts/Base.astro';
 import PointPortrait from '../components/PointPortrait.astro';
 import Footer from '../components/Footer.astro';
-import { getSite, langOf } from '../site';
+import WorkMedia from '../components/WorkMedia.astro';
+import { getSite, langOf, pathTo } from '../site';
 
 const site = getSite(langOf(Astro.url));
 ---
@@ -49,17 +50,15 @@ const site = getSite(langOf(Astro.url));
         <div class="works-track" data-works-track>
           {
             site.works.map((w) => (
-              <div class="work" data-cursor>
+              <a class="work" href={`${pathTo(site.lang, 'projects')}#${w.slug}`} data-cursor>
                 <div class="work-frame" style={`--accent:${w.accent}`}>
-                  <div class="work-placeholder" aria-hidden="true">
-                    <span>{w.title}</span>
-                  </div>
+                  <WorkMedia work={w} alt={`${site.projects.shot} ${w.title}`} />
                 </div>
                 <div class="work-meta t-20">
                   <span>{w.title}</span>
                   <span class="work-year">{w.year}</span>
                 </div>
-              </div>
+              </a>
             ))
           }
         </div>
@@ -94,9 +93,11 @@ const site = getSite(langOf(Astro.url));
 <script>
   import { initReveal } from '../scripts/reveal';
   import { initWorksSlider } from '../scripts/works-slider';
+  import { initWorkVideos } from '../scripts/work-videos';
   import { initDisintegrate } from '../scripts/disintegrate';
   initReveal();
   initWorksSlider();
+  initWorkVideos();
   initDisintegrate();
 </script>
 
@@ -208,25 +209,19 @@ const site = getSite(langOf(Astro.url));
   .work {
     flex: none;
     width: min(50vw, 640px);
+    color: inherit;
+    text-decoration: none;
   }
 
   .work-frame {
-    aspect-ratio: 16 / 9;
     padding: 3.5%;
     background: var(--accent);
   }
 
-  .work-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(circle at 1px 1px, #ffffff1f 1px, transparent 1.5px) 0 0 / 14px 14px,
-      #121214;
-    font-size: clamp(18px, 2.4vw, 34px);
-    letter-spacing: -0.02em;
-    color: #f0f2f0cc;
+  /* al pasar por encima, la captura se acerca un poco dentro del marco */
+  .work:hover :global(.media-el),
+  .work:focus-visible :global(.media-el) {
+    transform: scale(calc(var(--zoom, 1) * 1.04));
   }
 
   .work-meta {

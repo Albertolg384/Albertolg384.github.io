@@ -58,6 +58,8 @@ Tras el bake, revisa `scripts/.preview/front.png` y `turn.png`.
 
 ```
 public/                  favicons, portrait.bin, site.webmanifest
+  works/                 capturas de los proyectos (WebP, 16:9) y vídeo de IPOkemon (MP4 sin sonido)
+  cv/                    CV en PDF (botón "Descargar CV")
 scripts/
   bake-portrait.mjs      foto ; nube de puntos (Depth Anything V2)
   make-favicon.mjs       cómic ; favicons redondos
@@ -66,11 +68,13 @@ src/
   components/PointPortrait.astro   canvas + loader SVG
   components/Nav.astro             menú principal y selector de idioma ES / EN
   components/Footer.astro          pie de página
+  components/WorkMedia.astro       captura o vídeo de un proyecto, dentro de su marco
   site.ts                          TEXTOS del portfolio (proyectos, contacto…): edita aquí
   scripts/point-portrait.ts        three.js: retrato, intro, luz del cursor y transformaciones al hacer scroll
   scripts/shapes.ts                formas destino: globo, mapa de España, cinta, vórtice, marco
   scripts/reveal.ts                aparición de textos palabra a palabra
   scripts/works-slider.ts          carrusel horizontal de trabajos
+  scripts/work-videos.ts           los vídeos de los proyectos se reproducen sólo mientras están en pantalla
   scripts/disintegrate.ts          el email se desintegra en partículas al pasar el ratón
   data/spain.json                  contorno de España (generado con `node scripts/make-spain.mjs`, Natural Earth, dominio público)
   scripts/custom-cursor.ts         cursor personalizado (punto + estela de 150 ms + aro sobre enlaces)
@@ -79,7 +83,7 @@ src/
   pages/index.astro, en/index.astro         portada (español en la raíz, inglés en /en/)
   views/                           contenido de cada página, compartido por los dos idiomas
   pages/sobre-mi.astro, en/about.astro      página Sobre mí (/sobre-mi/, /en/about/)
-  pages/proyectos.astro, en/projects.astro  archivo de proyectos (/proyectos/, /en/projects/)
+  pages/proyectos.astro, en/projects.astro  página de proyectos (/proyectos/, /en/projects/)
 ```
 
 ## Créditos y licencias
@@ -88,7 +92,8 @@ Licencia en dos partes (ver [`LICENSE`](LICENSE)):
 
 - **El código es open source (MIT):** cualquiera puede usarlo, modificarlo y reutilizarlo.
 - **La imagen y los datos personales del autor no:** `public/portrait.bin`, los favicons, la ilustración
-  `Novela Gráfica - Cómic Americano.png` y sus datos y textos de `src/site.ts` tienen todos los
+  `Novela Gráfica - Cómic Americano.png`, el CV (`public/cv/`), las capturas y el vídeo de los
+  proyectos (`public/works/`) y sus datos y textos de `src/site.ts` tienen todos los
   derechos reservados. Quien reutilice el código debe poner su propia foto (`pnpm bake`), su favicon
   (`pnpm favicon`) y sus textos.
 
